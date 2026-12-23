@@ -46,3 +46,8 @@ deps/
 # Per-machine Claude Code permissions, not shared. The non-local .claude\settings.json
 # (if one is ever added) is shared and deliberately NOT ignored.
 .claude/settings.local.json
+
+# Notes and launchers of one machine: the repository keeps what development needs (issue #5)
+CLAUDE.md
+CLAUDE.local.md
+Open-HelpPatch.cmd

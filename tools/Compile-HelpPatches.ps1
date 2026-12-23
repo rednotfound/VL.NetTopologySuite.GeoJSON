@@ -50,7 +50,7 @@
 #>
 param(
     [string]$OutputDirectory = '',
-    [string]$Patch = '*',
+    [string[]]$Patch = '*',
     [switch]$KeepOutput
 )
 
@@ -61,7 +61,7 @@ $RepoRoot = Split-Path $PSScriptRoot -Parent
 $Dist     = Join-Path $RepoRoot 'dist'
 $Deps     = Join-Path $RepoRoot 'deps'
 $Feed     = Join-Path $RepoRoot 'dist\feed'
-$NtsRepo  = 'D:\2026_Projects\vl-nettopologysuite'
+$NtsRepo  = Join-Path (Split-Path $RepoRoot -Parent) 'vl-nettopologysuite'   # the repository beside this one
 
 # Discovered the way build.ps1 and pack.ps1 discover it - a .vl at the root with a .nuspec of the
 # same name - because this name anchors every node check below. It was hardcoded as "VL.GeoJSON"
@@ -84,7 +84,13 @@ if (-not (Test-Path $vvvvc)) { throw "vvvvc.exe not found at '$vvvvc'" }
 # Detect and refuse - never kill. A running vvvv holds the staged assemblies open, and killing it
 # corrupts its session state: the next launch came back with an empty editor and an unrelated patch
 # running in a Skia window. Same guard as build.ps1.
-$running = @(Get-Process 'vvvv' -ErrorAction SilentlyContinue)
+# Only a vvvv on this repository counts: one on a sibling holds none of our files.
+$running = @(Get-Process 'vvvv' -ErrorAction SilentlyContinue | Where-Object {
+    $cmd = (Get-CimInstance Win32_Process -Filter "ProcessId=$($_.Id)" -ErrorAction SilentlyContinue).CommandLine
+    $mods = @(try { $_.Modules.FileName } catch { })
+    ($cmd -and $cmd.IndexOf($RepoRoot, [StringComparison]::OrdinalIgnoreCase) -ge 0) -or
+    @($mods | Where-Object { $_ -and $_.StartsWith($RepoRoot, [StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
+})
 if ($running) { throw "vvvv is running (PID $($running.Id -join ', ')). Close it by hand, then run this again." }
 
 if (-not $OutputDirectory) {
@@ -115,8 +121,8 @@ if (Test-Path $ntsDist) { $repositories += $ntsDist }
 $repositories = (($repositories | Where-Object { Test-Path $_ }) -join ';')
 
 $patches = @(Get-ChildItem (Join-Path $RepoRoot 'help') -Filter '*.vl' -Recurse -File |
-             Where-Object { $_.BaseName -like $Patch } | Sort-Object Name)
-if ($patches.Count -eq 0) { throw "No help patch matches -Patch '$Patch'" }
+             Where-Object { $name = $_.BaseName; @($Patch | Where-Object { $name -like $_ }).Count -gt 0 } | Sort-Object Name)
+if ($patches.Count -eq 0) { throw "No help patch matches -Patch '$($Patch -join "', '")'" }
 
 # The names a patch may reference from this package, and the C# each must produce.
 $OurNodes = @{

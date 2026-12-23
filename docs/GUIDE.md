@@ -9,9 +9,9 @@ for [vvvv gamma](https://vvvv.org).**
 Read a GeoJSON document into NetTopologySuite features, and write features back out. Three nodes, in
 VL.NetTopologySuite's own `NetTopologySuite.IO` category beside `FromWKT` and `ToWKT`.
 
-> **Status: `0.0.2-alpha` [on nuget.org](https://www.nuget.org/packages/VL.NetTopologySuite.GeoJSON) since 2026-11-08 — a prerelease, early.** It needs VL.NetTopologySuite
-> 0.0.6-alpha (on nuget.org since 2026-11-08), which installs with it. Every node resolves in a
-> headless `vvvvc` compile of all six help patches, 86 tests pass, and the category is proved. See
+> **Status: `0.0.4-alpha` [on nuget.org](https://www.nuget.org/packages/VL.NetTopologySuite.GeoJSON) since 2026-12-23 — a prerelease, early.** It is
+> for vvvv gamma 8.0 and brings VL.NetTopologySuite 0.0.11-alpha with it. Every node resolves in a
+> headless `vvvvc` compile of all six help patches, 90 tests pass, and the category is proved. See
 > [docs/ROADMAP.md](ROADMAP.md#verified).
 >
 > **Breaking in `0.0.2-alpha`:** `Read GeoJSON` / `Write GeoJSON` are now `FromGeoJSON` /
@@ -25,32 +25,32 @@ sibling. Why it changed is in [docs/ARCHITECTURE.md](ARCHITECTURE.md#the-package
 ## Install and your first features
 
 VL.NetTopologySuite.GeoJSON is on [nuget.org](https://www.nuget.org/packages/VL.NetTopologySuite.GeoJSON).
-Verified in vvvv gamma **7.4**.
+0.0.4-alpha needs vvvv gamma **8.0** or newer; `0.0.3-alpha` is the last one for 7.x.
 
-**1. Install.** In vvvv gamma 7.x: Quad menu → **Manage Nugets → Commandline**, then
+**1. Install.** In vvvv gamma: Quad menu → **Manage Nugets → Commandline**, then
 
 ```
 nuget install VL.NetTopologySuite.GeoJSON -pre
 ```
 
 `-pre` is needed because every version so far is a prerelease. It brings
-[VL.NetTopologySuite](https://github.com/rednotfound/VL.NetTopologySuite) 0.0.6-alpha along, plus
+[VL.NetTopologySuite](https://github.com/rednotfound/VL.NetTopologySuite) 0.0.11-alpha along, plus
 NetTopologySuite, NetTopologySuite.Features and NetTopologySuite.IO.GeoJSON4STJ — every node here
-names a type from one of them. vvvv gamma 8.0 previews also have **Packman** (Ctrl+F3: Browse → the
+names a type from one of them. vvvv gamma 8.0 also has **Packman** (Ctrl+F3: Browse → the
 pack → Add); that path has not been tried with this package — if it does not show up there, use the
 command line above.
 
 **Then close and reopen vvvv.** A running vvvv keeps the VL.NetTopologySuite it already loaded. If an
 older one (0.0.1 / 0.0.2-alpha) was loaded when you installed, the next compile fails with a
 `NullReferenceException` in `RuntimeAssemblyUtils.GetSelfAndDependencies` (seen 2026-10-19). A
-document that names an older VL.NetTopologySuite also needs it raised to **0.0.6-alpha** under
+document that names an older VL.NetTopologySuite also needs it raised to **0.0.11-alpha** under
 **Document menu → Dependencies → NuGets**. Updating an installed version is described in
 [VL.NetTopologySuite's README](https://github.com/rednotfound/VL.NetTopologySuite#install-and-your-first-geometry).
 
 **2. See it work.** Press **F1** with nothing selected to open the Help Browser, go to **Learn**
 and find VL.NetTopologySuite.GeoJSON. Start with `Explanation Overview of available nodes`, then
-`HowTo Read GeoJSON`: a text box of GeoJSON becomes a spread of features, with their count and a
-`Status`.
+`HowTo Read GeoJSON`: a text box of GeoJSON becomes a spread of features, with their count and an
+`Error Message`.
 
 **3. Use it in your own patch.** Installing does not reference a package by itself. In your
 document: **Document menu → Dependencies → NuGets**, right-click **VL.NetTopologySuite.GeoJSON** to
@@ -71,8 +71,8 @@ Six help patches, in the order the help browser shows them:
 
 | | |
 |---|---|
-| **Explanation Overview of available nodes** | the front door — what the package is, its three nodes, and what it deliberately does not have |
-| **HowTo Read GeoJSON** | text in one box, features out. Break the text on purpose and watch `Status` |
+| **Explanation Overview of available nodes** | the front door — what the package is, its three nodes |
+| **HowTo Read GeoJSON** | text in one box, features out. Break the text on purpose and watch `Error Message` |
 | **HowTo Read a GeoJSON file** | `FileReader (String) [IO]` → `FromGeoJSON` for a small file, and when to reach for `GeoJSONReader (Reactive)` instead |
 | **HowTo Access properties** | `Split` and `GetAttribute` side by side, and what type each JSON value arrives as |
 | **HowTo Write GeoJSON** | a full round trip, and the ring-winding pin that decides whether it is exact |
@@ -98,9 +98,9 @@ calls the same table *attributes*, and the nodes that open it use NetTopologySui
 
 | | |
 |---|---|
-| `FromGeoJSON` | text + `Factory` → `Features` (a Spread), `Success`, `Status`, `Parses` |
-| `GeoJSONReader (Reactive)` | `File Path` + `Read` + `Factory` → `Output` (an observable of the features; `HoldLatest` it), `Progress`, `In Progress`, `On Completed`, `Success`, `Status`. Reads and parses on another thread: a big file does not freeze vvvv |
-| `ToGeoJSON` | features + `Exact Round Trip` + `Indent` → text, `Success` |
+| `FromGeoJSON` | text + `Factory` → `Features` (a Spread), `Parses`, `Success`, `Error Message` |
+| `GeoJSONReader (Reactive)` | `File Path` + `Read` + `Factory` → `Output` (an observable of the features; `HoldLatest` it), `Progress`, `In Progress`, `On Completed`, `Success`, `Error Message`. Reads and parses on another thread: a big file does not freeze vvvv |
+| `ToGeoJSON` | features + `Exact Round Trip` + `Indent` → text, `Success`, `Error Message` |
 
 A feature is opened with **VL.NetTopologySuite's** `Split` (→ `Geometry`, `Attributes`) and
 `GetAttribute` (→ one by name, with `Success`, never throws). That package installs with this one.
@@ -131,7 +131,7 @@ reprojects anything.
 
 ## Requirements
 
-vvvv gamma 7.2 or newer (.NET 8). Depends on **VL.NetTopologySuite 0.0.6-alpha**, NetTopologySuite
+vvvv gamma 8.0 or newer (.NET 10). Depends on **VL.NetTopologySuite 0.0.11-alpha**, NetTopologySuite
 2.6.0, NetTopologySuite.Features 2.1.0 and NetTopologySuite.IO.GeoJSON4STJ 4.0.0 — the same NTS
 versions the sibling packages pin, so a vvvv loading all of them sees one assembly identity.
 
@@ -148,21 +148,26 @@ dotnet test test\VL.NetTopologySuite.GeoJSON.Tests\VL.NetTopologySuite.GeoJSON.T
 .\tools\Test-VLPatch.ps1        # structural checks on every .vl - BOM, IDs, link endpoints
 .\pack.ps1                      # pack into dist\feed\
 
-# needs VL.NetTopologySuite built and packed too: D:\2026_Projects\vl-nettopologysuite\dist
+# needs VL.NetTopologySuite built too, in vl-nettopologysuite beside this repository
 .\tools\Compile-HelpPatches.ps1 # headless vvvvc over every patch, then READS the generated C#
                                 # to check each node actually resolved - vvvvc's exit code does not
+
+# every help patch compiled and run for one frame by vvvv 8's own runtime, plus three patches that
+# must fail (VL.TestFramework)
+.\tools\Test-Patches.ps1
 
 # load measurements, off by default because they take ~10 s and allocate hundreds of MB
 $env:VLGEOJSON_LOAD = '1'; dotnet test -c Release --filter LoadTests
 
-# open a help patch to read or adjust it: double-click Open-HelpPatch.cmd in the repository root
-# (a picker in Help.xml order, with Close my vvvv / Normalize / Check), or by name:
+# open a help patch to read or adjust it: a picker in Help.xml order (with Close my vvvv /
+# Normalize / Check), or by name:
+.\tools\Open-HelpPatch-GUI.ps1
 .\tools\Open-HelpPatch.ps1 "Access"
 
 # the only thing that proves where a node appears in the browser:
-& "C:\Program Files\vvvv\vvvv_gamma_7.4-win-x64\vvvv.exe" `
+& "C:\Program Files\vvvv\vvvv_gamma_8.0-win-x64\vvvv.exe" `
     ".\help\VL.NetTopologySuite.GeoJSON\HowTo Read GeoJSON.vl" `
-    --package-repositories ".\dist;.\deps;D:\2026_Projects\vl-nettopologysuite\dist"
+    --package-repositories ".\dist;.\deps;..\vl-nettopologysuite\dist;..\vl-nettopologysuite\deps"
 ```
 
 ## Documentation
@@ -182,7 +187,7 @@ Two of those are copied from `vl-mapsui` rather than linked, on that repository'
 
 ## Status
 
-0.0.1-alpha is on nuget.org. What is verified, and what is not, is tabulated in
+0.0.4-alpha is on nuget.org. What is verified, and what is not, is tabulated in
 [docs/ROADMAP.md](ROADMAP.md#verified) — the distinction between *a node resolved*, *it is in
 the right category* and *it computes the right value* is three separate claims here, and only the
 last two need a running vvvv.

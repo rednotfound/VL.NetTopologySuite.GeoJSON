@@ -20,7 +20,7 @@ namespace VL.NetTopologySuite.GeoJSON;
 //
 // Shaped like vvvv's own JSONReader (Reactive) and FileReader (String Reactive) - File Path and
 // Read in; Output observable, Progress, In Progress, On Completed out - following The Gray Book's
-// rule that anything asynchronous is handed out as an observable. Success and Status are added
+// rule that anything asynchronous is handed out as an observable. Success and Error Message are added
 // because a file can be wrong; they mean what FromGeoJSON's pins of the same names mean.
 //
 // What the background buys besides the frame rate (measured 2026-10-18): the file is never made a
@@ -51,7 +51,7 @@ public sealed class GeoJsonReaderReactiveNode : IDisposable
     bool _inProgress;
     bool _completed;
     bool _success;
-    string _status = "nothing read yet";
+    string _error = "";
 
     // Publishing has its own lock: whatever a patch hangs off the observable runs inside OnNext,
     // and the main loop must not wait for it in Update.
@@ -68,8 +68,8 @@ public sealed class GeoJsonReaderReactiveNode : IDisposable
     /// <param name="progress">How much of the file is parsed, from 0 to 1.</param>
     /// <param name="inProgress">True while a read is running.</param>
     /// <param name="onCompleted">True for one frame when a read has finished, with features or with a failure.</param>
-    /// <param name="success">False when the last read failed.</param>
-    /// <param name="status">The number of features, or what went wrong.</param>
+    /// <param name="success">False when the last read failed, and before the first one.</param>
+    /// <param name="errorMessage">Why the last read failed. Empty when it did not.</param>
     /// <param name="filePath">The GeoJSON file.</param>
     /// <param name="read">A bang. Held true, it restarts the read every frame and never finishes.</param>
     /// <param name="factory">Sets the SRID. Unconnected gives 4326, which GeoJSON mandates.</param>
@@ -80,7 +80,7 @@ public sealed class GeoJsonReaderReactiveNode : IDisposable
         out bool inProgress,
         out bool onCompleted,
         out bool success,
-        out string status,
+        [Pin(Name = "Error Message")] out string errorMessage,
         VLPath? filePath = null,
         bool read = false,
         GeometryFactory? factory = null)
@@ -95,7 +95,7 @@ public sealed class GeoJsonReaderReactiveNode : IDisposable
             onCompleted = _completed;
             _completed = false;
             success = _success;
-            status = _status;
+            errorMessage = _error;
         }
         return _output;
     }
@@ -143,7 +143,7 @@ public sealed class GeoJsonReaderReactiveNode : IDisposable
                 _output.OnNext(features);
             }
             lock (_gate)
-                Finish(generation, success: true, $"{features.Count} features");
+                Finish(generation, success: true, "");
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -164,14 +164,14 @@ public sealed class GeoJsonReaderReactiveNode : IDisposable
     }
 
     // Call under _gate.
-    void Finish(int generation, bool success, string status)
+    void Finish(int generation, bool success, string error)
     {
         if (generation != _generation)
             return;
         _inProgress = false;
         _completed = true;
         _success = success;
-        _status = status;
+        _error = error;
         if (success)
             _progress = 1;
     }

@@ -44,13 +44,13 @@ public sealed class ReactiveTests : IDisposable
         return path;
     }
 
-    sealed record Frame(float Progress, bool InProgress, bool OnCompleted, bool Success, string Status);
+    sealed record Frame(float Progress, bool InProgress, bool OnCompleted, bool Success, string Error);
 
     static Frame Tick(GeoJsonReaderReactiveNode node, string? path = null, bool read = false, GeometryFactory? factory = null)
     {
-        node.Update(out var progress, out var inProgress, out var onCompleted, out var success, out var status,
+        node.Update(out var progress, out var inProgress, out var onCompleted, out var success, out var error,
             path is null ? null : new VLPath(path), read, factory);
-        return new Frame(progress, inProgress, onCompleted, success, status);
+        return new Frame(progress, inProgress, onCompleted, success, error);
     }
 
     /// <summary>Tick until On Completed fires; return every frame seen.</summary>
@@ -120,12 +120,12 @@ public sealed class ReactiveTests : IDisposable
     [InlineData(Fixtures.Mixed)]
     public void A_file_gives_exactly_the_features_Read_GeoJSON_gives(string fixture)
     {
-        var expected = new ReadGeoJsonNode().Update(out var ok, out _, out _, Fixtures.Read(fixture));
+        var expected = new ReadGeoJsonNode().Update(out _, out var ok, out _, Fixtures.Read(fixture));
         Assert.True(ok);
 
         var (received, frames) = ReadFile(Fixtures.PathOf(fixture));
 
-        Assert.True(frames[^1].Success, frames[^1].Status);
+        Assert.True(frames[^1].Success, frames[^1].Error);
         AssertSameFeatures(expected, Assert.Single(received));
     }
 
@@ -137,7 +137,7 @@ public sealed class ReactiveTests : IDisposable
 
         var (received, frames) = ReadFile(TempFile(text));
 
-        Assert.Equal("2000 features", frames[^1].Status);
+        Assert.Equal("", frames[^1].Error);
         AssertSameFeatures(expected, Assert.Single(received));
     }
 
@@ -160,7 +160,7 @@ public sealed class ReactiveTests : IDisposable
 
         var (received, frames) = ReadFile(path);
 
-        Assert.True(frames[^1].Success, frames[^1].Status);
+        Assert.True(frames[^1].Success, frames[^1].Error);
         Assert.Equal(4, Assert.Single(received).Count);
     }
 
@@ -188,7 +188,7 @@ public sealed class ReactiveTests : IDisposable
         var (received, frames) = ReadFile(TempFile(text));
 
         Assert.False(frames[^1].Success);
-        Assert.Contains("JsonException", frames[^1].Status);
+        Assert.Contains("JsonException", frames[^1].Error);
         Assert.Empty(received);
     }
 
@@ -197,14 +197,15 @@ public sealed class ReactiveTests : IDisposable
     {
         var (received, frames) = ReadFile(TempFile("""{"hello":"world"}"""));
 
-        Assert.Equal("0 features", frames[^1].Status);
+        Assert.True(frames[^1].Success);
+        Assert.Equal("", frames[^1].Error);
         Assert.Empty(Assert.Single(received));
     }
 
     [Fact]
     public void The_malformed_fixture_fails_on_both_readers()
     {
-        new ReadGeoJsonNode().Update(out var ok, out _, out _, Fixtures.Read(Fixtures.Malformed));
+        new ReadGeoJsonNode().Update(out _, out var ok, out _, Fixtures.Read(Fixtures.Malformed));
         var (received, frames) = ReadFile(Fixtures.PathOf(Fixtures.Malformed));
 
         Assert.False(ok);
@@ -218,7 +219,7 @@ public sealed class ReactiveTests : IDisposable
         var (received, frames) = ReadFile(Path.Combine(Path.GetTempPath(), $"missing-{Guid.NewGuid():N}.geojson"));
 
         Assert.False(frames[^1].Success);
-        Assert.StartsWith("FileNotFoundException", frames[^1].Status);
+        Assert.StartsWith("FileNotFoundException", frames[^1].Error);
         Assert.Empty(received);
     }
 
@@ -231,7 +232,7 @@ public sealed class ReactiveTests : IDisposable
 
         Assert.True(frame.OnCompleted);
         Assert.False(frame.Success);
-        Assert.Equal("no file path", frame.Status);
+        Assert.Equal("no file path", frame.Error);
     }
 
     [Fact]
@@ -243,7 +244,7 @@ public sealed class ReactiveTests : IDisposable
 
         Assert.False(frame.InProgress);
         Assert.False(frame.OnCompleted);
-        Assert.Equal("nothing read yet", frame.Status);
+        Assert.Equal("", frame.Error);
     }
 
     [Fact]

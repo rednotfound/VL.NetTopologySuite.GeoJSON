@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
   <metadata>
     <id>VL.NetTopologySuite.GeoJSON</id>
-    <version>0.0.4-alpha</version>
+    <version>0.0.5-alpha</version>
     <title>VL.NetTopologySuite.GeoJSON — GeoJSON for NetTopologySuite in vvvv gamma</title>
     <authors>red</authors>
     <owners>red</owners>
@@ -16,7 +16,16 @@
     <description>Read and write GeoJSON in VL, as NetTopologySuite features.</description>
     <summary>Read and write GeoJSON in VL, as NetTopologySuite features.</summary>
     <releaseNotes>
-      0.0.4-alpha - In development, not published.
+      0.0.5-alpha - In development, not published.
+
+      0.0.4-alpha (2026-12-23) - Requires vvvv gamma 8.0 or newer (.NET 10) and
+      VL.NetTopologySuite 0.0.11-alpha: from this version on the package targets net10.0 and no
+      longer loads in vvvv 7.x; 0.0.3-alpha is the last for 7.4.
+      BREAKING: Status is gone from FromGeoJSON and GeoJSONReader (Reactive). Their last two outputs
+      are Success and Error Message, as in the rest of the family, and Error Message is empty when
+      nothing went wrong; the number of features is Count. A link from Status in a saved patch is
+      dropped: connect Error Message. ToGeoJSON has an Error Message too. The help patches are
+      rewritten, with one short introduction each.
 
       0.0.3-alpha (2026-11-18) - No node changed. The package page: a short README in the shape
       vvvv libraries use, one sentence of description, authors and owners "red", and the LICENSE
@@ -56,7 +65,7 @@
       its own copies for anything declared here.
     -->
     <dependencies>
-      <group targetFramework="net8.0">
+      <group targetFramework="net10.0">
         <dependency id="NetTopologySuite" version="2.6.0" />
         <dependency id="NetTopologySuite.Features" version="2.1.0" />
         <dependency id="NetTopologySuite.IO.GeoJSON4STJ" version="4.0.0" />
@@ -71,7 +80,7 @@
           FromWKT / ToWKT, the names this package's FromGeoJSON / ToGeoJSON stand beside, and is
           what this package is tested against: the family moves to the new names together.
         -->
-        <dependency id="VL.NetTopologySuite" version="0.0.6-alpha" />
+        <dependency id="VL.NetTopologySuite" version="0.0.11-alpha" />
       </group>
     </dependencies>
   </metadata>
@@ -80,8 +89,8 @@
     <!-- Entry point. Must sit at the package root, no subfolder. -->
     <file src="VL.NetTopologySuite.GeoJSON.vl" target="" />
 
-    <file src="src\VL.NetTopologySuite.GeoJSON\bin\Release\net8.0\VL.NetTopologySuite.GeoJSON.dll" target="lib\net8.0\" />
-    <file src="src\VL.NetTopologySuite.GeoJSON\bin\Release\net8.0\VL.NetTopologySuite.GeoJSON.xml" target="lib\net8.0\" />
+    <file src="src\VL.NetTopologySuite.GeoJSON\bin\Release\net10.0\VL.NetTopologySuite.GeoJSON.dll" target="lib\net10.0\" />
+    <file src="src\VL.NetTopologySuite.GeoJSON\bin\Release\net10.0\VL.NetTopologySuite.GeoJSON.xml" target="lib\net10.0\" />
 
     <!-- This package's own help patches. target stays help\ because that is where vvvv looks. -->
     <file src="help\VL.NetTopologySuite.GeoJSON\*.vl" target="help\" />

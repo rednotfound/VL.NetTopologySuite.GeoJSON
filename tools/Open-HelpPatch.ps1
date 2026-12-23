@@ -8,7 +8,7 @@
     the failure surfaces as an error naming something else. This script passes FOUR folders and
     refuses to launch when any is missing: this repository's dist\ (the staged package, from
     build.ps1) and deps\ (NetTopologySuite, GeoJSON4STJ and their dependencies), and the same two
-    from D:\2026_Projects\vl-nettopologysuite - because the help opens a feature with
+    from vl-nettopologysuite, the repository beside this one - because the help opens a feature with
     VL.NetTopologySuite's Split and GetAttribute, and this package depends on it.
 
     It opens the REPOSITORY's help\ file, never dist\'s: build.ps1 COPIES help\ into dist\ here
@@ -50,7 +50,7 @@ $ErrorActionPreference = 'Stop'
 
 $RepoRoot = Split-Path $PSScriptRoot -Parent
 $HelpDir  = Join-Path $RepoRoot 'help\VL.NetTopologySuite.GeoJSON'
-$NtsRepo  = 'D:\2026_Projects\vl-nettopologysuite'
+$NtsRepo  = Join-Path (Split-Path $RepoRoot -Parent) 'vl-nettopologysuite'   # the repository beside this one
 $patches  = @(Get-ChildItem $HelpDir -File -Filter *.vl | Sort-Object Name)
 
 if ($List -or (-not $Patch -and -not $Path)) {

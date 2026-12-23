@@ -14,21 +14,21 @@ public class ReadTests
     static Spread<Feature> Read(string text, GeometryFactory? factory = null)
         => new ReadGeoJsonNode().Update(out _, out _, out _, text, factory);
 
-    static (Spread<Feature> Result, bool Success, string Status) ReadFull(
+    static (Spread<Feature> Result, bool Success, string Error) ReadFull(
         string text, GeometryFactory? factory = null)
     {
-        var result = new ReadGeoJsonNode().Update(out var success, out var status, out _, text, factory);
-        return (result, success, status);
+        var result = new ReadGeoJsonNode().Update(out _, out var success, out var error, text, factory);
+        return (result, success, error);
     }
 
     [Fact]
     public void Points_fixture_yields_four_features()
     {
-        var (result, success, status) = ReadFull(Fixtures.Read(Fixtures.Points));
+        var (result, success, error) = ReadFull(Fixtures.Read(Fixtures.Points));
 
         Assert.True(success);
         Assert.Equal(4, result.Count);
-        Assert.Equal("4 features", status);
+        Assert.Equal("", error);
     }
 
     [Theory]
@@ -157,27 +157,27 @@ public class ReadTests
     [Fact]
     public void Malformed_json_reports_on_a_pin_rather_than_throwing()
     {
-        var (result, success, status) = ReadFull(Fixtures.Read(Fixtures.Malformed));
+        var (result, success, error) = ReadFull(Fixtures.Read(Fixtures.Malformed));
 
         Assert.False(success);
         Assert.Empty(result);
-        Assert.StartsWith("JsonException", status);
+        Assert.StartsWith("JsonException", error);
     }
 
     [Fact]
     public void Valid_json_describing_invalid_geometry_is_reported_as_such()
     {
         // An unclosed ring parses as JSON perfectly well and then fails when NTS builds the
-        // LinearRing. The type name on Status is what separates this from "not JSON at all".
+        // LinearRing. The type name on Error Message is what separates this from "not JSON at all".
         const string unclosed = """
             {"type":"FeatureCollection","features":[
               {"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[0,0],[1,0],[1,1]]]},"properties":{}}]}
             """;
 
-        var (_, success, status) = ReadFull(unclosed);
+        var (_, success, error) = ReadFull(unclosed);
 
         Assert.False(success);
-        Assert.StartsWith("ArgumentException", status);
+        Assert.StartsWith("ArgumentException", error);
     }
 
     [Fact]
@@ -188,20 +188,20 @@ public class ReadTests
               {"type":"Feature","geometry":{"type":"Rhombus","coordinates":[1,2]},"properties":{}}]}
             """;
 
-        var (_, success, status) = ReadFull(rhombus);
+        var (_, success, error) = ReadFull(rhombus);
 
         Assert.False(success);
-        Assert.Contains("Rhombus", status);
+        Assert.Contains("Rhombus", error);
     }
 
     [Fact]
     public void Empty_text_is_the_starting_state_not_a_failure_to_shout_about()
     {
-        var (result, success, status) = ReadFull("");
+        var (result, success, error) = ReadFull("");
 
         Assert.False(success);
         Assert.Empty(result);
-        Assert.Equal("nothing connected", status);
+        Assert.Equal("", error);
     }
 
     [Fact]
@@ -210,10 +210,53 @@ public class ReadTests
         // Documented because it is a genuine trap: nothing upstream objects, so the ONLY signal a
         // patch gets is the count. If this ever starts throwing instead, that is a behaviour
         // change worth noticing rather than a bug fix.
-        var (result, success, status) = ReadFull("""{"hello":"world"}""");
+        var (result, success, error) = ReadFull("""{"hello":"world"}""");
 
         Assert.True(success);
         Assert.Empty(result);
-        Assert.Equal("0 features", status);
+        Assert.Equal("", error);
+    }
+
+    // What the introductions of the help patches say, on the patches' own text (2026-12-23).
+
+    static string HelpText(string patch, string startsWith)
+    {
+        var dir = new System.IO.DirectoryInfo(System.AppContext.BaseDirectory);
+        while (!System.IO.Directory.Exists(System.IO.Path.Combine(dir!.FullName, "help"))) dir = dir.Parent;
+        var doc = System.Xml.Linq.XDocument.Load(System.IO.Path.Combine(dir.FullName, "help", "VL.NetTopologySuite.GeoJSON", patch));
+        return doc.Descendants("Pad").Select(p => (string?)p.Attribute("Value")).Single(v => v?.StartsWith(startsWith) == true)!;
+    }
+
+    [Fact]
+    public void Help_Read_GeoJSON_says_what_happens_when_the_text_is_broken()
+    {
+        var text = HelpText("HowTo Read GeoJSON.vl", "{\"type\"");
+
+        var (features, ok, _) = ReadFull(text);
+        Assert.True(ok);
+        Assert.Equal(2, features.Count);
+
+        var (none, braceOk, brace) = ReadFull(text[..^1]);
+        Assert.False(braceOk);
+        Assert.Empty(none);
+        Assert.Contains("LineNumber", brace);
+
+        Assert.Contains("Rhombus", ReadFull(text.Replace("\"Point\"", "\"Rhombus\"")).Error);
+
+        var (empty, emptyOk, _) = ReadFull("{}");
+        Assert.True(emptyOk);
+        Assert.Empty(empty);
+    }
+
+    [Fact]
+    public void Help_Write_GeoJSON_says_what_Exact_Round_Trip_off_does()
+    {
+        var features = Read(HelpText("HowTo Write GeoJSON.vl", "{\"type\""));
+        var exact = ((Polygon)Read(WriteNodes.WriteGeoJson(features, out _, out _, exactRoundTrip: true))[1].Geometry);
+        var wound = ((Polygon)Read(WriteNodes.WriteGeoJson(features, out _, out _, exactRoundTrip: false))[1].Geometry);
+
+        Assert.True(exact.Shell.IsCCW && wound.Shell.IsCCW);
+        Assert.True(exact.Holes[0].IsCCW);
+        Assert.False(wound.Holes[0].IsCCW);
     }
 }

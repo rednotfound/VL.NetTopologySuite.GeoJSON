@@ -15,10 +15,10 @@ work. Nine releases of an earlier package shipped contributing zero nodes, with 
 
 ## Setup
 
-- Windows, vvvv gamma **7.2 or newer** (7.4 is what everything here is verified against)
-- .NET 8 SDK
+- Windows, vvvv gamma **8.0 or newer**
+- .NET 10 SDK
 - No other tooling: `tools\Find-Vvvv.ps1` locates vvvv, and packing uses the `NuGet.exe` that ships
-  inside it
+  inside a 7.x install (8.0 ships none)
 
 ## The loop
 
@@ -33,6 +33,7 @@ dotnet test test\VL.NetTopologySuite.GeoJSON.Tests\VL.NetTopologySuite.GeoJSON.T
 
 .\pack.ps1                      # -> dist\feed\*.nupkg  (also evicts both stale caches)
 .\tools\Compile-HelpPatches.ps1 # headless vvvvc, then READS the generated C#
+.\tools\Test-Patches.ps1        # each help patch compiled and run one frame in vvvv 8's runtime
 .\tools\Test-Install.ps1        # installs the nupkg for real and compiles from the installed copy
 ```
 
@@ -45,7 +46,7 @@ $env:VLGEOJSON_LOAD = '1'; dotnet test -c Release --filter LoadTests
 
 ## Be precise about which claim you have
 
-This is the single most useful idea in these repositories. **Six different things can be true, and
+This is the single most useful idea in these repositories. **Seven different things can be true, and
 exactly one check proves each.** Reporting a weaker one as a stronger one is how a false proof gets
 written down.
 
@@ -55,6 +56,7 @@ written down.
 | `Test-VLPatch.ps1` | the `.vl` documents are well formed | that any node resolves |
 | `Test-VLPackage.ps1` | the package *can* structurally contribute nodes | that it does |
 | `Compile-HelpPatches.ps1` | every node **resolved** — read out of the generated C# | which **category** it lands in |
+| `Test-Patches.ps1` | every help patch **starts** in vvvv's runtime without an exception | what it shows, or what a later frame does |
 | `Test-Install.ps1` | the nuspec's dependencies really install | that the patches run |
 | the vvvv **NodeBrowser** | which **category** a node is in | that it computes anything |
 | the vvvv **GUI, running** | it computes the right value, and what it looks like | — |

@@ -104,7 +104,7 @@ public class LifetimeTests
         var node = new ReadGeoJsonNode();
 
         for (var frame = 0; frame < 50; frame++)
-            node.Update(out var success, out var status, out _, null);
+            node.Update(out _, out var success, out var error, null);
 
         Assert.Equal(0, node.Parses);
     }
@@ -114,8 +114,8 @@ public class LifetimeTests
     {
         var node = new ReadGeoJsonNode();
 
-        node.Update(out var brokenSuccess, out _, out _, Fixtures.Read(Fixtures.Malformed));
-        var recovered = node.Update(out var goodSuccess, out _, out _, Fixtures.Read(Fixtures.Points));
+        node.Update(out _, out var brokenSuccess, out _, Fixtures.Read(Fixtures.Malformed));
+        var recovered = node.Update(out _, out var goodSuccess, out _, Fixtures.Read(Fixtures.Points));
 
         Assert.False(brokenSuccess);
         Assert.True(goodSuccess);

@@ -156,7 +156,7 @@ public class PropertyTests
         // pins the limitation down: if it changes, the docs saying so must change with it.
         var features = new ReadGeoJsonNode().Update(out _, out _, out _, WithBoundingBox);
 
-        var written = WriteNodes.WriteGeoJson(features, out var ok);
+        var written = WriteNodes.WriteGeoJson(features, out var ok, out _);
 
         Assert.True(ok);
         Assert.DoesNotContain("bbox", written);

@@ -7,7 +7,12 @@ because the serializer has the option.
 
 ---
 
-## Now — 0.0.1-alpha, published 2026-10-18
+## Now — 0.0.4-alpha, published 2026-12-23
+
+For vvvv gamma 8.0. Every packed file identical to the local pack, and installed back from nuget.org alone with an
+empty package cache: all six help patches compile from the install.
+
+## 0.0.1-alpha, published 2026-10-18
 
 On nuget.org, byte-identical to the local pack (every file compared), signed, and installed back
 from nuget.org alone with both packages evicted from the cache first:
@@ -19,10 +24,10 @@ patches.** Depends on VL.NetTopologySuite **0.0.4-alpha**, on nuget.org since 20
 was the first with `GetAttribute`; 0.0.4-alpha has the short tooltips).
 
 ```text
-FromGeoJSON        [ProcessNode]  text + Factory -> Features (Spread), Success, Status, Parses
+FromGeoJSON        [ProcessNode]  text + Factory -> Features (Spread), Parses, Success, Error Message
 GeoJSONReader (Reactive)  [ProcessNode]  File Path + Read + Factory -> Output (observable),
-                    Progress, In Progress, On Completed, Success, Status
-ToGeoJSON       features + Exact Round Trip + Indent -> text, Success
+                    Progress, In Progress, On Completed, Success, Error Message
+ToGeoJSON       features + Exact Round Trip + Indent -> text, Success, Error Message
 ```
 
 The MVP path is implemented and covered, opening the feature with VL.NetTopologySuite's nodes:
@@ -69,9 +74,13 @@ ratio should keep moving toward more help rather than more nodes** — VL.Skia s
 
 - **The category, `NetTopologySuite.IO`** — by a probe vvvvc enforces: a scratch patch whose two
   nodes carry a hard `CategoryReference` to `NetTopologySuite > IO` compiles, and to the old
-  `GeoJSON` fails with `Not found` (CLAUDE.md, Verification). Not looked at in the NodeBrowser.
+  `GeoJSON` fails with `Not found`. Not looked at in the NodeBrowser.
 - **The help patches compute the right values on screen** — four opened in vvvv 7.4 and read off
   PrintWindow captures; the round found three layout faults, fixed and photographed again.
+
+**Verified 2026-12-23, with the move to vvvv gamma 8.0 (.NET 10):** 86 tests, every help patch
+compiled by vvvvc 8.0 and run for one frame in vvvv's own runtime (`tools\Test-Patches.ps1`), and the
+package installed with VL.NetTopologySuite 0.0.11-alpha from nuget.org.
 
 **Not yet verified:**
 
