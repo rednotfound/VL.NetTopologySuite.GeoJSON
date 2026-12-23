@@ -7,7 +7,12 @@ because the serializer has the option.
 
 ---
 
-## Now — 0.0.1-alpha, published 2026-10-18
+## Now — 0.0.4-alpha, published 2026-12-23
+
+For vvvv gamma 8.0. Every packed file identical to the local pack, and installed back from nuget.org alone with an
+empty package cache: all six help patches compile from the install.
+
+## 0.0.1-alpha, published 2026-10-18
 
 On nuget.org, byte-identical to the local pack (every file compared), signed, and installed back
 from nuget.org alone with both packages evicted from the cache first:

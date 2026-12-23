@@ -9,9 +9,9 @@ for [vvvv gamma](https://vvvv.org).**
 Read a GeoJSON document into NetTopologySuite features, and write features back out. Three nodes, in
 VL.NetTopologySuite's own `NetTopologySuite.IO` category beside `FromWKT` and `ToWKT`.
 
-> **Status: `0.0.3-alpha` [on nuget.org](https://www.nuget.org/packages/VL.NetTopologySuite.GeoJSON) since 2026-11-18 — a prerelease, early.** The working version,
-> `0.0.4-alpha`, moves to vvvv gamma 8.0 and VL.NetTopologySuite 0.0.11-alpha, which installs with it. Every node resolves in a
-> headless `vvvvc` compile of all six help patches, 86 tests pass, and the category is proved. See
+> **Status: `0.0.4-alpha` [on nuget.org](https://www.nuget.org/packages/VL.NetTopologySuite.GeoJSON) since 2026-12-23 — a prerelease, early.** It is
+> for vvvv gamma 8.0 and brings VL.NetTopologySuite 0.0.11-alpha with it. Every node resolves in a
+> headless `vvvvc` compile of all six help patches, 90 tests pass, and the category is proved. See
 > [docs/ROADMAP.md](ROADMAP.md#verified).
 >
 > **Breaking in `0.0.2-alpha`:** `Read GeoJSON` / `Write GeoJSON` are now `FromGeoJSON` /
@@ -25,7 +25,7 @@ sibling. Why it changed is in [docs/ARCHITECTURE.md](ARCHITECTURE.md#the-package
 ## Install and your first features
 
 VL.NetTopologySuite.GeoJSON is on [nuget.org](https://www.nuget.org/packages/VL.NetTopologySuite.GeoJSON).
-The working version, 0.0.4-alpha, needs vvvv gamma **8.0** or newer; `0.0.3-alpha` is the last one for 7.x.
+0.0.4-alpha needs vvvv gamma **8.0** or newer; `0.0.3-alpha` is the last one for 7.x.
 
 **1. Install.** In vvvv gamma: Quad menu → **Manage Nugets → Commandline**, then
 
@@ -187,7 +187,7 @@ Two of those are copied from `vl-mapsui` rather than linked, on that repository'
 
 ## Status
 
-0.0.3-alpha is on nuget.org. What is verified, and what is not, is tabulated in
+0.0.4-alpha is on nuget.org. What is verified, and what is not, is tabulated in
 [docs/ROADMAP.md](ROADMAP.md#verified) — the distinction between *a node resolved*, *it is in
 the right category* and *it computes the right value* is three separate claims here, and only the
 last two need a running vvvv.
