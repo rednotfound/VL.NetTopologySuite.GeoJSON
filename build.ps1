@@ -20,7 +20,7 @@
     dist\ is the package *repository*; each folder inside it is a package. Point vvvv at the
     repository, not at a package:
 
-        vvvv.exe --package-repositories D:\2026_Projects\vl-nettopologysuite\dist
+        vvvv.exe --package-repositories <this repository>\dist
 
     Which DLLs get staged is driven by the .vl's <PlatformDependency> entries, so dist\ always
     contains exactly what the document declares.
@@ -63,7 +63,14 @@ if ($Packages.Count -eq 0) { throw "No package found: expected a .vl with a matc
 # A running vvvv holds the staged assemblies open, so restaging fails with a confusing "used by
 # another process". Say so plainly. It also would not pick up the change: vvvv keeps whatever it
 # loaded at startup.
-$running = @(Get-Process 'vvvv' -ErrorAction SilentlyContinue)
+$running = @(Get-Process 'vvvv' -ErrorAction SilentlyContinue | Where-Object {
+    # Only a vvvv on this repository holds our files; one on a sibling repository blocked the build
+    # for nothing (as VL.Globe's build.ps1, 2026-12-13).
+    $cmd = (Get-CimInstance Win32_Process -Filter "ProcessId=$($_.Id)" -ErrorAction SilentlyContinue).CommandLine
+    $mods = @(try { $_.Modules.FileName } catch { })
+    ($cmd -and $cmd.IndexOf($RepoRoot, [StringComparison]::OrdinalIgnoreCase) -ge 0) -or
+    @($mods | Where-Object { $_ -and $_.StartsWith($RepoRoot, [StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
+})
 if ($running) {
     throw @"
 vvvv is running (PID $($running.Id -join ', ')) and is holding the staged assemblies open.

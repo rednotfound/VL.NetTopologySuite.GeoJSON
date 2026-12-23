@@ -69,9 +69,13 @@ ratio should keep moving toward more help rather than more nodes** — VL.Skia s
 
 - **The category, `NetTopologySuite.IO`** — by a probe vvvvc enforces: a scratch patch whose two
   nodes carry a hard `CategoryReference` to `NetTopologySuite > IO` compiles, and to the old
-  `GeoJSON` fails with `Not found` (CLAUDE.md, Verification). Not looked at in the NodeBrowser.
+  `GeoJSON` fails with `Not found`. Not looked at in the NodeBrowser.
 - **The help patches compute the right values on screen** — four opened in vvvv 7.4 and read off
   PrintWindow captures; the round found three layout faults, fixed and photographed again.
+
+**Verified 2026-12-23, with the move to vvvv gamma 8.0 (.NET 10):** 86 tests, every help patch
+compiled by vvvvc 8.0 and run for one frame in vvvv's own runtime (`tools\Test-Patches.ps1`), and the
+package installed with VL.NetTopologySuite 0.0.11-alpha from nuget.org.
 
 **Not yet verified:**
 

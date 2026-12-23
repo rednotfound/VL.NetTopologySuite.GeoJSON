@@ -8,7 +8,7 @@
     vvvv-already-running rule, the empty-dist check. This file only supplies a window; every launch goes through the same gate and every
     refusal is printed in the log box with the same words.
 
-    Start it by double-clicking Open-HelpPatch.cmd in the repository root, or:
+    Start it by a shortcut of your own, or:
 
         pwsh -File tools\Open-HelpPatch-GUI.ps1
 
