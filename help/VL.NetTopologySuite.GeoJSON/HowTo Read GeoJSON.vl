@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="R9r2fOPseqweuYQk5eKaNT" LanguageVersion="2025.7.4" Version="0.128">
-  <NugetDependency Id="UEkmov4Wxi3owSPImIWJSB" Location="VL.CoreLib" Version="2025.7.4" />
+<Document xmlns:p="property" xmlns:r="reflection" Id="R9r2fOPseqweuYQk5eKaNT" LanguageVersion="2026.8.0" Version="0.128">
+  <NugetDependency Id="UEkmov4Wxi3owSPImIWJSB" Location="VL.CoreLib" Version="2026.8.0" />
   <Patch Id="PXzGH6xUOqn0KgIGhIV18t">
     <Canvas Id="MGuQRUZGg4THH271q7oA1n" DefaultCategory="Main" BordersChecked="false" CanvasType="FullCategory" />
     <!--
@@ -103,5 +103,5 @@
     </Node>
   </Patch>
   <NugetDependency Id="Juswb0LcGo1ezrAwD7IOhj" Location="VL.NetTopologySuite.GeoJSON" Version="0.0.0" />
-  <NugetDependency Id="Hq4WkZtR8sYcN2fLb7DmVe" Location="VL.NetTopologySuite" Version="0.0.6-alpha" />
+  <NugetDependency Id="Hq4WkZtR8sYcN2fLb7DmVe" Location="VL.NetTopologySuite" Version="0.0.11-alpha" />
 </Document>

@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
-    <LangVersion>12.0</LangVersion>
+    <LangVersion>14.0</LangVersion>
     <AssemblyName>VL.NetTopologySuite.GeoJSON</AssemblyName>
     <!--
       Root namespace equals the assembly name, as in VL.NetTopologySuite. The VL category does
@@ -35,12 +35,12 @@
     <!--
       VL.Core supplies [ImportAsIs], [Name], [SkipCategory] and [ProcessNode].
 
-      2025.7.2 is the floor, matching VL.NetTopologySuite: [Name] and [SkipCategory] arrived
-      in gamma 7.2. ExcludeAssets="runtime" because VL.Core ships inside vvvv; shipping our
+      2026.8.0 is vvvv gamma 8.0 (.NET 10), as in VL.NetTopologySuite: the family stopped
+      releasing for 7.x on 2026-12-09. ExcludeAssets="runtime" because VL.Core ships inside vvvv; shipping our
       copy is what every note in both sibling repositories warns against. Deliberately absent
       from the nuspec for the same reason.
     -->
-    <PackageReference Include="VL.Core" Version="2025.7.2" ExcludeAssets="runtime" />
+    <PackageReference Include="VL.Core" Version="2026.8.0" ExcludeAssets="runtime" />
 
     <!--
       2.6.0, the same version both sibling repositories pin. The whole NTS 2.x line carries
@@ -72,7 +72,7 @@
       GeoJSON4STJ rather than NetTopologySuite.IO.GeoJSON, and the reasons are measured
       rather than stylistic (2026-08-15, both at 4.0.0):
 
-        - no Newtonsoft.Json dependency; System.Text.Json is in-box on net8.0
+        - no Newtonsoft.Json dependency; System.Text.Json is in-box on net10.0
         - HALF the retained memory: 49 MB vs 101 MB for 50,000 polygons, 13.6 vs 25.4 MB
           for 10,000. Retained, not merely allocated - this is memory a patch holds for as
           long as the data is on screen
