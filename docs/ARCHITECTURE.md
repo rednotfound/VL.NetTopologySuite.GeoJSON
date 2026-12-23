@@ -187,7 +187,7 @@ vvvv's own answer exists and works with the old node — `FileReader (String Rea
 `FileReader (String Reactive)` with `File Path`, `Read` → `Output` (an observable), `Progress`,
 `In Progress`, `On Completed`, and The Gray Book tells node authors to hand anything asynchronous
 out as an observable. `GeoJSONReader (Reactive)` has exactly those pins, plus `Factory`, and
-`Success` / `Status` because a file can be wrong — the same two pins `FromGeoJSON` has. The
+`Success` / `Error Message` because a file can be wrong — the same two pins `FromGeoJSON` has. The
 maintainer chose the observable over a FileTexture-style direct output on 2026-10-18.
 
 **There is still no blocking `GeoJSONReader`.** `FileReader → FromGeoJSON` is one.
@@ -274,10 +274,11 @@ taken here.
 ### Failure is a pin, never an exception
 
 Half-typed text is the **normal** state of an IOBox someone is editing, and a node that throws
-sixty times a second is not a diagnostic. `Success` goes false, `Status` carries the reason, the
-result is empty.
+sixty times a second is not a diagnostic. `Success` goes false, `Error Message` carries the reason, the
+result is empty. The two are the last outputs of all three nodes, the family's rule since 2026-12-09; up
+to 0.0.3-alpha the readers had a `Status` that also gave the count.
 
-`Status` leads with the exception type on purpose: `JsonException` means the bytes are not JSON,
+`Error Message` leads with the exception type on purpose: `JsonException` means the bytes are not JSON,
 `ArgumentException` means they are valid JSON describing something that is not valid geometry. Two
 different problems with two different fixes, and the message alone does not always say which.
 

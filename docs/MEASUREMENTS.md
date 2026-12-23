@@ -71,8 +71,8 @@ The nicer types are what `Defaults.Normalise` buys back, for 12% of the parse co
 | `null` literal | returns **`null`** |
 
 **The second row is the trap.** Valid JSON that is not GeoJSON produces an empty collection and no
-error, so the only signal a patch gets is the count. `FromGeoJSON` reports `0 features` on
-`Status` for exactly this reason.
+error, so the only signal a patch gets is the count. (`FromGeoJSON` said `0 features` on
+a `Status` pin until 0.0.3-alpha; since then the help patch points to the count.)
 
 ---
 

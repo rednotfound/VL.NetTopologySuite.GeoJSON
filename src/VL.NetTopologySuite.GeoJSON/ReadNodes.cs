@@ -48,7 +48,7 @@ public class ReadGeoJsonNode
     GeometryFactory? _lastFactory;
     Spread<NtsFeature> _result = Spread<NtsFeature>.Empty;
     bool _success;
-    string _status = "nothing connected";
+    string _error = "";
 
     /// <summary>
     /// Times the text was actually parsed. It should settle at 1 and stay there.
@@ -65,21 +65,24 @@ public class ReadGeoJsonNode
     //
     // Failure is a pin, not an exception: half-typed text is the normal state of an IOBox somebody
     // is editing. And valid JSON that is not GeoJSON - {"hello":"world"} - parses to zero features
-    // with no error (measured), which is why Status says "0 features".
+    // with no error (measured): only the count of Features tells.
+    //
+    // Success and Error Message are the last two outputs, the family's rule since 2026-12-09; until
+    // 0.0.3-alpha this was a Status that also gave the count.
 
     /// <summary>
     /// Parses the text when it changes.
     /// </summary>
-    /// <param name="success">False when the text is not GeoJSON.</param>
-    /// <param name="status">The number of features, or what went wrong.</param>
     /// <param name="parses">How many times the text was actually parsed. It should stay at 1.</param>
+    /// <param name="success">False until the text parses; Features is then empty.</param>
+    /// <param name="errorMessage">Why the text did not parse. Empty when it did, or when there is no text.</param>
     /// <param name="geoJson">A GeoJSON FeatureCollection, as text.</param>
     /// <param name="factory">Sets the SRID. Unconnected gives 4326, which GeoJSON mandates.</param>
     [return: Pin(Name = "Features")]
     public Spread<NtsFeature> Update(
-        out bool success,
-        out string status,
         out int parses,
+        out bool success,
+        [Pin(Name = "Error Message")] out string errorMessage,
         [Pin(Name = "GeoJSON")] string? geoJson = null,
         GeometryFactory? factory = null)
     {
@@ -92,8 +95,8 @@ public class ReadGeoJsonNode
             _lastFactory = resolved;
             _result = Spread<NtsFeature>.Empty;
             _success = false;
-            _status = "nothing connected";
-            return Report(out success, out status, out parses);
+            _error = "";
+            return Report(out parses, out success, out errorMessage);
         }
 
         // string.Equals checks reference equality first, which is the case that actually happens:
@@ -104,7 +107,7 @@ public class ReadGeoJsonNode
         // The factory is part of the key because it decides the SRID: changing it must re-parse,
         // and comparing by reference is right because Defaults.Or hands back a shared instance.
         if (string.Equals(geoJson, _lastText, StringComparison.Ordinal) && ReferenceEquals(resolved, _lastFactory))
-            return Report(out success, out status, out parses);
+            return Report(out parses, out success, out errorMessage);
 
         _lastText = geoJson;
         _lastFactory = resolved;
@@ -119,28 +122,28 @@ public class ReadGeoJsonNode
             // and carries an immutable attributes table. See Defaults.Normalise.
             _result = parsed is null ? Spread<NtsFeature>.Empty : Defaults.Normalise(parsed);
             _success = true;
-            _status = $"{_result.Count} features";
+            _error = "";
         }
         catch (Exception exception)
         {
             // Deliberately broad. JsonException means the bytes are not JSON; ArgumentException
             // means they are valid JSON describing something that is not valid geometry - an
             // unclosed ring, or a geometry type GeoJSON does not have. Both measured, and from a
-            // patch author's side they are one problem: the text is wrong. Status carries the
+            // patch author's side they are one problem: the text is wrong. Error Message carries the
             // distinction for whoever needs it.
             _result = Spread<NtsFeature>.Empty;
             _success = false;
-            _status = Defaults.Describe(exception);
+            _error = Defaults.Describe(exception);
         }
 
-        return Report(out success, out status, out parses);
+        return Report(out parses, out success, out errorMessage);
     }
 
-    Spread<NtsFeature> Report(out bool success, out string status, out int parses)
+    Spread<NtsFeature> Report(out int parses, out bool success, out string errorMessage)
     {
-        success = _success;
-        status = _status;
         parses = Parses;
+        success = _success;
+        errorMessage = _error;
         return _result;
     }
 }

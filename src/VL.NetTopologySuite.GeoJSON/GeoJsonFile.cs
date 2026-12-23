@@ -47,7 +47,7 @@ internal static class GeoJsonFile
         catch (JsonException exception) when (exception.GetType() != typeof(JsonException))
         {
             // A bare Utf8JsonReader throws the internal JsonReaderException where the serializer
-            // wraps the same fault as JsonException. Status names the type, so say what
+            // wraps the same fault as JsonException. Error Message names the type, so say what
             // FromGeoJSON says about the same bytes.
             throw new JsonException(exception.Message, exception);
         }

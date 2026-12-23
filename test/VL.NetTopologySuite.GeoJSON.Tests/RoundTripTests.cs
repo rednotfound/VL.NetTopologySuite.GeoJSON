@@ -22,7 +22,7 @@ public class RoundTripTests
     static Spread<Feature> RoundTrip(string text, bool exact = true)
     {
         var first = Read(text);
-        var written = WriteNodes.WriteGeoJson(first, out var success, exact);
+        var written = WriteNodes.WriteGeoJson(first, out var success, out _, exact);
         Assert.True(success);
         return Read(written);
     }
@@ -125,7 +125,7 @@ public class RoundTripTests
     [Fact]
     public void Writing_produces_a_FeatureCollection_document()
     {
-        var written = WriteNodes.WriteGeoJson(Read(Fixtures.Read(Fixtures.Points)), out var success);
+        var written = WriteNodes.WriteGeoJson(Read(Fixtures.Read(Fixtures.Points)), out var success, out _);
 
         Assert.True(success);
         Assert.Contains("\"type\":\"FeatureCollection\"", written);
@@ -143,7 +143,7 @@ public class RoundTripTests
             new Feature(factory.CreatePoint(new Coordinate(3, 4)), new AttributesTable { { "n", 2L } }),
         };
 
-        var written = WriteNodes.WriteGeoJson(features, out var success);
+        var written = WriteNodes.WriteGeoJson(features, out var success, out _);
 
         Assert.True(success);
         Assert.Equal(2, Read(written).Count);
@@ -152,7 +152,7 @@ public class RoundTripTests
     [Fact]
     public void Writing_nothing_gives_empty_text_rather_than_throwing()
     {
-        var written = WriteNodes.WriteGeoJson(null, out var success);
+        var written = WriteNodes.WriteGeoJson(null, out var success, out _);
 
         Assert.False(success);
         Assert.Equal("", written);
@@ -163,8 +163,8 @@ public class RoundTripTests
     {
         var collection = Read(Fixtures.Read(Fixtures.Points));
 
-        Assert.DoesNotContain('\n', WriteNodes.WriteGeoJson(collection, out _, indent: false));
-        Assert.Contains('\n', WriteNodes.WriteGeoJson(collection, out _, indent: true));
+        Assert.DoesNotContain('\n', WriteNodes.WriteGeoJson(collection, out _, out _, indent: false));
+        Assert.Contains('\n', WriteNodes.WriteGeoJson(collection, out _, out _, indent: true));
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public class RoundTripTests
         var factory = new GeometryFactory(new PrecisionModel(), 3857);
         var features = new[] { new Feature(factory.CreatePoint(new Coordinate(1, 2)), new AttributesTable()) };
 
-        var written = WriteNodes.WriteGeoJson(features, out _);
+        var written = WriteNodes.WriteGeoJson(features, out _, out _);
 
         Assert.DoesNotContain("3857", written);
         Assert.DoesNotContain("crs", written);

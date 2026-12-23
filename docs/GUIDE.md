@@ -49,8 +49,8 @@ document that names an older VL.NetTopologySuite also needs it raised to **0.0.1
 
 **2. See it work.** Press **F1** with nothing selected to open the Help Browser, go to **Learn**
 and find VL.NetTopologySuite.GeoJSON. Start with `Explanation Overview of available nodes`, then
-`HowTo Read GeoJSON`: a text box of GeoJSON becomes a spread of features, with their count and a
-`Status`.
+`HowTo Read GeoJSON`: a text box of GeoJSON becomes a spread of features, with their count and an
+`Error Message`.
 
 **3. Use it in your own patch.** Installing does not reference a package by itself. In your
 document: **Document menu → Dependencies → NuGets**, right-click **VL.NetTopologySuite.GeoJSON** to
@@ -71,8 +71,8 @@ Six help patches, in the order the help browser shows them:
 
 | | |
 |---|---|
-| **Explanation Overview of available nodes** | the front door — what the package is, its three nodes, and what it deliberately does not have |
-| **HowTo Read GeoJSON** | text in one box, features out. Break the text on purpose and watch `Status` |
+| **Explanation Overview of available nodes** | the front door — what the package is, its three nodes |
+| **HowTo Read GeoJSON** | text in one box, features out. Break the text on purpose and watch `Error Message` |
 | **HowTo Read a GeoJSON file** | `FileReader (String) [IO]` → `FromGeoJSON` for a small file, and when to reach for `GeoJSONReader (Reactive)` instead |
 | **HowTo Access properties** | `Split` and `GetAttribute` side by side, and what type each JSON value arrives as |
 | **HowTo Write GeoJSON** | a full round trip, and the ring-winding pin that decides whether it is exact |
@@ -98,9 +98,9 @@ calls the same table *attributes*, and the nodes that open it use NetTopologySui
 
 | | |
 |---|---|
-| `FromGeoJSON` | text + `Factory` → `Features` (a Spread), `Success`, `Status`, `Parses` |
-| `GeoJSONReader (Reactive)` | `File Path` + `Read` + `Factory` → `Output` (an observable of the features; `HoldLatest` it), `Progress`, `In Progress`, `On Completed`, `Success`, `Status`. Reads and parses on another thread: a big file does not freeze vvvv |
-| `ToGeoJSON` | features + `Exact Round Trip` + `Indent` → text, `Success` |
+| `FromGeoJSON` | text + `Factory` → `Features` (a Spread), `Parses`, `Success`, `Error Message` |
+| `GeoJSONReader (Reactive)` | `File Path` + `Read` + `Factory` → `Output` (an observable of the features; `HoldLatest` it), `Progress`, `In Progress`, `On Completed`, `Success`, `Error Message`. Reads and parses on another thread: a big file does not freeze vvvv |
+| `ToGeoJSON` | features + `Exact Round Trip` + `Indent` → text, `Success`, `Error Message` |
 
 A feature is opened with **VL.NetTopologySuite's** `Split` (→ `Geometry`, `Attributes`) and
 `GetAttribute` (→ one by name, with `Success`, never throws). That package installs with this one.

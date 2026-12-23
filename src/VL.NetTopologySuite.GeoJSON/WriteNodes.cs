@@ -39,6 +39,7 @@ public static class WriteNodes
     /// </remarks>
     /// <param name="features">Any spread of features, for example the output of FromGeoJSON.</param>
     /// <param name="success">False when the features could not be written.</param>
+    /// <param name="errorMessage">Why they could not be written. Empty when they were, or when there are none.</param>
     /// <param name="exactRoundTrip">On: rings are written as they are. Off: rings are rewound to the GeoJSON standard's winding order.</param>
     /// <param name="indent">Indents the text so it is easier to read.</param>
     /// <returns>The GeoJSON text.</returns>
@@ -46,9 +47,11 @@ public static class WriteNodes
     public static string WriteGeoJson(
         IEnumerable<IFeature>? features,
         out bool success,
+        [Pin(Name = "Error Message")] out string errorMessage,
         [Pin(Name = "Exact Round Trip")] bool exactRoundTrip = true,
         bool indent = false)
     {
+        errorMessage = "";
         if (features is null)
         {
             success = false;
@@ -69,15 +72,17 @@ public static class WriteNodes
 
         try
         {
+            var text = JsonSerializer.Serialize(collection, Defaults.WriterOptionsFor(exactRoundTrip, indent));
             success = true;
-            return JsonSerializer.Serialize(collection, Defaults.WriterOptionsFor(exactRoundTrip, indent));
+            return text;
         }
-        catch (Exception)
+        catch (Exception exception)
         {
             // Serializing is far less likely to fail than parsing, but "far less likely" is not
             // "cannot": a property value of a type System.Text.Json has no converter for would do
             // it. The patch gets a false pin rather than an exception on a frame.
             success = false;
+            errorMessage = Defaults.Describe(exception);
             return "";
         }
     }

@@ -18,7 +18,12 @@
     <releaseNotes>
       0.0.4-alpha - In development, not published. Requires vvvv gamma 8.0 or newer (.NET 10) and
       VL.NetTopologySuite 0.0.11-alpha: from this version on the package targets net10.0 and no
-      longer loads in vvvv 7.x.
+      longer loads in vvvv 7.x; 0.0.3-alpha is the last for 7.4.
+      BREAKING: Status is gone from FromGeoJSON and GeoJSONReader (Reactive). Their last two outputs
+      are Success and Error Message, as in the rest of the family, and Error Message is empty when
+      nothing went wrong; the number of features is Count. A link from Status in a saved patch is
+      dropped: connect Error Message. ToGeoJSON has an Error Message too. The help patches are
+      rewritten, with one short introduction each.
 
       0.0.3-alpha (2026-11-18) - No node changed. The package page: a short README in the shape
       vvvv libraries use, one sentence of description, authors and owners "red", and the LICENSE

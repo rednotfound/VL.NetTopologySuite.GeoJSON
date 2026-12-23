@@ -381,7 +381,7 @@ internal static class Defaults
     };
 
     /// <summary>
-    /// A one-line description of a failure, for a <c>Status</c> pin.
+    /// A one-line description of a failure, for a <c>Error Message</c> pin.
     /// </summary>
     /// <remarks>
     /// <para>The type name is included on purpose. <c>JsonException</c> means the bytes are not
@@ -389,7 +389,7 @@ internal static class Defaults
     /// valid geometry — an unclosed ring, or a geometry type GeoJSON does not have (both
     /// measured). Those are different problems with different fixes, and the message alone does
     /// not always say which one happened.</para>
-    /// <para>Newlines are flattened because a Status pin is one line in a patch.</para>
+    /// <para>Newlines are flattened because an Error Message pin is one line in a patch.</para>
     /// </remarks>
     internal static string Describe(Exception exception)
         => string.Create(CultureInfo.InvariantCulture, $"{exception.GetType().Name}: {exception.Message}")

@@ -19,10 +19,10 @@ patches.** Depends on VL.NetTopologySuite **0.0.4-alpha**, on nuget.org since 20
 was the first with `GetAttribute`; 0.0.4-alpha has the short tooltips).
 
 ```text
-FromGeoJSON        [ProcessNode]  text + Factory -> Features (Spread), Success, Status, Parses
+FromGeoJSON        [ProcessNode]  text + Factory -> Features (Spread), Parses, Success, Error Message
 GeoJSONReader (Reactive)  [ProcessNode]  File Path + Read + Factory -> Output (observable),
-                    Progress, In Progress, On Completed, Success, Status
-ToGeoJSON       features + Exact Round Trip + Indent -> text, Success
+                    Progress, In Progress, On Completed, Success, Error Message
+ToGeoJSON       features + Exact Round Trip + Indent -> text, Success, Error Message
 ```
 
 The MVP path is implemented and covered, opening the feature with VL.NetTopologySuite's nodes:
